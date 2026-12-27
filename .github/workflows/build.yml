@@ -19,6 +19,23 @@ jobs:
           cp -r /tmp/inflex_src/Inflex/. .
           rm -rf /tmp/inflex_src
 
+      - name: Fix Kotlin string escapes
+        run: |
+          python3 - << 'PYEOF'
+          from pathlib import Path
+          b = Path("app/src/main/java/com/inflex/assistant")
+          p1 = b / "tools/BlockedApps.kt"
+          p1.write_text(p1.read_text("utf-8").replace(r'Regex("(?:\d[ -]?){13,19}")', r'Regex("(?:\\d[ -]?){13,19}")'), "utf-8")
+          p2 = b / "tools/ScreenInspector.kt"
+          t2 = p2.read_text("utf-8")
+          t2 = t2.replace(r'Regex("\s+")', r'Regex("\\s+")')
+          t2 = t2.replace('sb.appendLine("[${el.number}] ${el.role} "${el.label}"$f ${el.position}")', r'sb.appendLine("[${el.number}] ${el.role} \"${el.label}\"$f ${el.position}")')
+          p2.write_text(t2, "utf-8")
+          p3 = b / "wake/WakeWordEngine.kt"
+          t3 = p3.read_text("utf-8").replace('val grammar = "["hey inflex","ok inflex","[unk]"]"', r'val grammar = "[\"hey inflex\",\"ok inflex\",\"[unk]\"]"')
+          p3.write_text(t3, "utf-8")
+          PYEOF
+
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
